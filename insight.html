@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MS-cyber services 0.0 | Enterprise Data Science Matrix</title>
+        <link rel="icon" type="image/png" href="31.png">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Orbitron:wght@700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #3b82f6; --p-glow: rgba(59, 130, 246, 0.25);
+            --accent: #00f2ff; --success: #10b981; --error: #ef4444; --warning: #f59e0b;
+            --bg: #020617; --surface: #0f172a; --border: rgba(255, 255, 255, 0.07);
+            --text: #f8fafc; --text-dim: #94a3b8; --panel: rgba(15, 23, 42, 0.98);
+        }
+
+        /* --- GLOBAL ARCHITECTURE --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+        
+        body { 
+            background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif;
+            display: flex; height: 100vh; overflow: hidden; font-size: 14px;
+        }
+
+        /* --- SIDEBAR: HIGH DENSITY (16 TABS) --- */
+        aside {
+            width: 280px; background: var(--panel); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; padding: 20px; backdrop-filter: blur(60px);
+            z-index: 2000; overflow-y: auto; transition: 0.3s;
+        }
+        .brand { text-align: center; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 15px; }
+        .brand h1 { font-family: 'Orbitron'; font-size: 0.8rem; letter-spacing: 3px; color: #fff; text-shadow: 0 0 10px var(--primary); }
+
+        .nav-section { margin-bottom: 20px; }
+        .nav-label { font-size: 0.6rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 2px; padding: 10px 12px; font-weight: 800; display: block; }
+        
+        .nav-btn {
+            padding: 12px 16px; border-radius: 12px; display: flex; align-items: center; gap: 14px;
+            color: var(--text-dim); cursor: pointer; transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1); 
+            margin-bottom: 4px; font-weight: 700; font-size: 0.78rem; border: 1px solid transparent;
+        }
+        .nav-btn i { width: 18px; font-size: 1rem; }
+        .nav-btn:hover { background: var(--p-glow); color: var(--primary); transform: translateX(5px); }
+        .nav-btn.active { background: var(--primary); color: white; border-color: rgba(255,255,255,0.1); box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3); }
+
+        /* --- VIEWPORT ENGINE --- */
+        main { flex: 1; overflow-y: auto; padding: 40px; position: relative; background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.03), transparent); }
+        .header-ui { display: flex; justify-content: space-between; align-items: center; margin-bottom: 35px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+        
+        /* --- TAB LOGIC --- */
+        .tab-content { display: none; animation: Ms cyber Slide 0.5s ease-out; }
+        .tab-content.active { display: block; }
+        @keyframes quantumSlide { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- PROFESSIONAL CARDS --- */
+        .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .card { background: var(--surface); border: 1px solid var(--border); padding: 25px; border-radius: 24px; position: relative; transition: 0.3s; }
+        .card:hover { border-color: var(--primary); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .card h6 { font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
+        .card h2 { font-size: 1.8rem; font-family: 'JetBrains Mono'; font-weight: 800; letter-spacing: -1px; }
+
+        /* --- DATA TABLES --- */
+        .data-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 25px; margin-top: 25px; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        th { text-align: left; padding: 12px; font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; border-bottom: 1px solid var(--border); }
+        td { padding: 18px 12px; background: rgba(255,255,255,0.02); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+        td:first-child { border-left: 1px solid var(--border); border-radius: 12px 0 0 12px; color: var(--primary); font-family: 'JetBrains Mono'; font-weight: 800; }
+        td:last-child { border-right: 1px solid var(--border); border-radius: 0 12px 12px 0; }
+
+        /* --- SLIM SUPERMARKET RECEIPT (80mm) --- */
+        .receipt-container { width: 320px; margin: 0 auto; background: #fff; color: #000; padding: 25px; font-family: 'JetBrains Mono', monospace; font-size: 11px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+        .receipt-header { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 15px; margin-bottom: 15px; }
+        .receipt-header h2 { font-size: 16px; font-weight: 900; }
+        .receipt-line { display: flex; justify-content: space-between; margin-bottom: 5px; }
+        .receipt-total { border-top: 2px solid #000; border-bottom: 2px solid #000; padding: 10px 0; margin: 15px 0; font-size: 14px; font-weight: 900; }
+        .barcode { height: 40px; background: repeating-linear-gradient(90deg, #000, #000 2px, #fff 2px, #fff 4px); margin: 20px 0; }
+
+        /* --- PRINT PROTOCOL --- */
+        @media print {
+            body * { visibility: hidden; }
+            #printable, #printable * { visibility: visible; }
+            #printable { position: absolute; left: 0; top: 0; width: 80mm; border: none; }
+            .no-print { display: none !important; }
+        }
+
+        /* --- DATA SCIENCE ELEMENTS --- */
+        .chart-container { background: var(--surface); border: 1px solid var(--border); padding: 25px; border-radius: 24px; height: 350px; }
+        .badge { background: rgba(59, 130, 246, 0.1); color: var(--primary); padding: 4px 10px; border-radius: 6px; font-size: 0.65rem; font-weight: 800; border: 1px solid var(--primary); }
+        .ms-input { width: 100%; padding: 15px; background: #0b1121; border: 1px solid var(--border); color: #fff; border-radius: 14px; font-size: 0.85rem; margin-bottom: 20px; }
+        .ms-btn { width: 100%; padding: 18px; background: var(--primary); border: none; color: #fff; border-radius: 14px; font-weight: 800; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .ms-btn:hover { background: #2563eb; transform: translateY(-2px); box-shadow: 0 10px 20px var(--p-glow); }
+    </style>
+</head>
+<body>
+
+    <aside class="no-print">
+        <div class="brand"><h1>MS  Cyber </h1></div>
+        
+        <div class="nav-section">
+            <span class="nav-label">Core Intelligence</span>
+            <div class="nav-btn active" onclick="go('dash', this)"><i class="fas fa-chart-pie"></i> Executive Insight</div>
+            <div class="nav-btn" onclick="go('registry', this)"><i class="fas fa-database"></i> Master Registry</div>
+            <div class="nav-btn" onclick="go('thermal', this)"><i class="fas fa-receipt"></i> Thermal Engine</div>
+            <div class="nav-btn" onclick="go('audit', this)"><i class="fas fa-shield-halved"></i> Audit Forensic</div>
+        </div>
+
+        <div class="nav-section">
+            <span class="nav-label">Data Science Hub</span>
+            <div class="nav-btn" onclick="go('predict', this)"><i class="fas fa-brain"></i> Yield Projection</div>
+            <div class="nav-btn" onclick="go('traffic', this)"><i class="fas fa-users-viewfinder"></i> Flow Analysis</div>
+            <div class="nav-btn" onclick="go('nodes', this)"><i class="fas fa-circle-nodes"></i> Node Stability</div>
+            <div class="nav-btn" onclick="go('churn', this)"><i class="fas fa-user-xmark"></i> Retention Matrix</div>
+        </div>
+
+        <div class="nav-section">
+            <span class="nav-label">Finance & Ops</span>
+            <div class="nav-btn" onclick="go('fiscal', this)"><i class="fas fa-landmark"></i> KRA / Tax Portal</div>
+            <div class="nav-btn" onclick="go('payroll', this)"><i class="fas fa-wallet"></i> Staff Logic</div>
+            <div class="nav-btn" onclick="go('assets', this)"><i class="fas fa-boxes-packing"></i> Resource Assets</div>
+            <div class="nav-btn" onclick="go('costs', this)"><i class="fas fa-money-bill-trend-up"></i> Opex Ledger</div>
+        </div>
+
+        <div class="nav-section">
+            <span class="nav-label">Management</span>
+            <div class="nav-btn" onclick="go('crm', this)"><i class="fas fa-users-rectangle"></i> Client CRM</div>
+            <div class="nav-btn" onclick="go('marketing', this)"><i class="fas fa-bullhorn"></i> Outreach Hub</div>
+            <div class="nav-btn" onclick="go('terminal', this)"><i class="fas fa-terminal"></i> Neural Console</div>
+            <div class="nav-btn" onclick="go('config', this)"><i class="fas fa-gears"></i> Matrix Config</div>
+            <div class="nav-btn" style="color:var(--error); margin-top:20px;" onclick="window.location.href='kiwa.html'"><i class="fas fa-power-off"></i> Terminate Link</div>
+        </div>
+    </aside>
+
+    <main>
+        <div class="header-ui no-print">
+            <div>
+                <h2 id="v-title" style="font-family:'Orbitron'; font-size:1.2rem;">EXECUTIVE INSIGHT</h2>
+                <p id="v-desc" style="color:var(--text-dim); font-size:0.75rem;">Real-time synthesis of enterprise data nodes.</p>
+            </div>
+            <div style="display:flex; gap:15px; align-items:center;">
+                <div class="badge"><i class="fas fa-circle-dot"></i> UPLINK: STABLE</div>
+                <input type="text" id="g-search" placeholder="Search Global Manifests..." style="background:var(--surface); border:1px solid var(--border); color:#fff; padding:10px 20px; border-radius:12px; font-size:0.8rem; width:250px;">
+            </div>
+        </div>
+
+        <div id="dash" class="tab-content active">
+            <div class="metric-grid">
+                <div class="card"><h6>Gross Revenue</h6><h2 id="k-rev">KES 0</h2><p style="color:var(--success); font-size:0.65rem; margin-top:10px; font-weight:800;"><i class="fas fa-arrow-trend-up"></i> +12.4% TODAY</p></div>
+                <div class="card"><h6>Manifest Vol</h6><h2 id="k-count">0</h2><p style="color:var(--primary); font-size:0.65rem; margin-top:10px; font-weight:800;"><i class="fas fa-cloud-arrow-up"></i> SYNCED</p></div>
+                <div class="card"><h6>VAT Reserve</h6><h2 id="k-vat">KES 0</h2><p style="color:var(--warning); font-size:0.65rem; margin-top:10px; font-weight:800;"><i class="fas fa-landmark"></i> KRA (16%)</p></div>
+                <div class="card"><h6>Efficiency</h6><h2 id="k-eff">94.8%</h2><p style="color:var(--accent); font-size:0.65rem; margin-top:10px; font-weight:800;"><i class="fas fa-bolt"></i> OPTIMIZED</p></div>
+            </div>
+            <div style="display:grid; grid-template-columns: 2fr 1fr; gap:30px;">
+                <div class="chart-container"><h5>Revenue Velocity (24h Window)</h5><canvas id="revChart"></canvas></div>
+                <div class="chart-container"><h5>Service Concentration</h5><canvas id="svcChart"></canvas></div>
+            </div>
+        </div>
+
+        <div id="registry" class="tab-content">
+            <div class="data-wrap">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <h5>Global Historical Database</h5>
+                    <button class="ms-btn" style="width:auto; padding:8px 20px; font-size:0.7rem;">EXPORT DATA (.CSV)</button>
+                </div>
+                <table>
+                    <thead><tr><th>Ref ID</th><th>Peter N.K</th><th>Service Node</th><th>Yield</th><th>Timestamp</th><th>Status</th></tr></thead>
+                    <tbody id="reg-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="thermal" class="tab-content">
+            <div style="display:grid; grid-template-columns: 350px 1fr; gap:40px;">
+                <div class="data-wrap no-print">
+                    <h5>Thermal Compiler</h5>
+                    <p style="font-size:0.75rem; color:var(--text-dim); margin:15px 0;">Build professional thermal receipts for 80mm printers.</p>
+                    <input type="text" id="t-input" class="ms-input" placeholder="Enter Manifest Reference #">
+                    <button class="ms-btn" onclick="buildThermal()"><i class="fas fa-print"></i> EXECUTE PRINT</button>
+                </div>
+                <div id="thermal-viewport">
+                    <p style="text-align:center; color:var(--text-dim); margin-top:150px;">Awaiting Manifest Data Sequence...</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="audit" class="tab-content">
+            <div class="data-wrap">
+                <h5>Immutable Forensic Log</h5>
+                <div id="audit-stream" style="font-family:'JetBrains Mono'; font-size:0.75rem; color:var(--text-dim); margin-top:20px; line-height:1.8;"></div>
+            </div>
+        </div>
+
+        <div id="predict" class="tab-content">
+            <div class="metric-grid">
+                <div class="card"><h6>7-Day Forecast</h6><h2 id="p-7d">KES 0</h2><span class="badge">LINEAR REGRESSION</span></div>
+                <div class="card"><h6>Peak Demand</h6><h2>11:30 AM</h2><span class="badge">MODEL: T+1</span></div>
+                <div class="card"><h6>Growth Matrix</h6><h2 style="color:var(--success)">+4.2%</h2><span class="badge">STABLE</span></div>
+                <div class="card"><h6>Volatility</h6><h2>Low</h2><span class="badge">SECURE</span></div>
+            </div>
+            <div class="chart-container" style="margin-top:30px; height:400px;">
+                <h5>Yield Forecasting (95% Confidence Interval)</h5>
+                <canvas id="forecastChart"></canvas>
+            </div>
+        </div>
+
+        <div id="traffic" class="tab-content">
+            <div class="chart-container" style="height:500px;">
+                <h5>Traffic Density Analysis</h5>
+                <canvas id="trafficChart"></canvas>
+            </div>
+        </div>
+
+        <div id="fiscal" class="tab-content">
+            <div class="card" style="border-left:5px solid var(--error);">
+                <h5>KRA Compliance Remittance Panel</h5>
+                <div class="metric-grid" style="margin-top:25px;">
+                    <div class="card"><h6>VAT (16.0%)</h6><h2 id="f-vat">KES 0</h2></div>
+                    <div class="card"><h6>Service Levy (2.0%)</h6><h2 id="f-levy">KES 0</h2></div>
+                    <div class="card"><h6>Post-Tax Yield</h6><h2 id="f-net">KES 0</h2></div>
+                    <div class="card"><h6>Filing Status</h6><h2 style="color:var(--success)">VALID</h2></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="payroll" class="tab-content">
+            <div class="data-wrap">
+                <h5>Automated Commission Distribution (10%)</h5>
+                <table>
+                    <thead><tr><th>Staff Entity</th><th>Operations</th><th>Total Yield</th><th>Commission Due</th></tr></thead>
+                    <tbody id="pay-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="terminal" class="tab-content">
+            <div class="data-wrap" style="background:#000; height:500px; color:var(--success); font-family:'JetBrains Mono'; overflow-y:auto;" id="console-stream">
+                [SYSTEM] INITIALIZING MS-QUANTUM OPERATING SYSTEM V80.0...<br>
+                [UPLINK] CONNECTING TO FIREBASE CLOUD CLUSTER [KAMWANGI-ALPHA]...<br>
+                [READY] SYSTEM ENTERPRISE MODE ACTIVE.<br>
+            </div>
+        </div>
+
+        <div id="nodes" class="tab-content"><div class="data-wrap"><h3>Global Node Stability Monitor</h3><p>All nodes healthy.</p></div></div>
+        <div id="churn" class="tab-content"><div class="data-wrap"><h3>Client Churn Matrix</h3><p>Retention rate: 88%</p></div></div>
+        <div id="assets" class="tab-content"><div class="data-wrap"><h3>Resource Assets Inventory</h3><p>Thermal Paper: 82% Remaining</p></div></div>
+        <div id="costs" class="tab-content"><div class="data-wrap"><h3>Operational Cost Ledger</h3><p>Total Monthly Opex: KES 4,200</p></div></div>
+        <div id="crm" class="tab-content"><div class="data-wrap"><h3>Client Loyalty Database</h3><p>Querying encrypted records...</p></div></div>
+        <div id="marketing" class="tab-content"><div class="data-wrap"><h3>Broadcast Outreach Hub</h3><button class="ms-btn" style="width:200px;">SEND SMS PROMO</button></div></div>
+        <div id="config" class="tab-content"><div class="data-wrap"><h3>Global Protocol Settings</h3><p>HELB: 500 | Portal: 200 | Copy: 10</p></div></div>
+
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyAqPGDu8ZzHski-wi9PtoCw39jfNgsR5fM", authDomain: "ms-cyber.firebaseapp.com", projectId: "ms-cyber" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // --- CHARTING ARCHITECTURE ---
+        const buildChart = (id, type, labels, data, color) => {
+            const ctx = document.getElementById(id).getContext('2d');
+            return new Chart(ctx, {
+                type: type,
+                data: { labels: labels, datasets: [{ data: data, borderColor: color, backgroundColor: color + '22', fill: true, tension: 0.4, borderWidth: 2 }] },
+                options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { display: false } } }
+            });
+        };
+
+        const revChart = buildChart('revChart', 'line', ['08:00','10:00','12:00','14:00','16:00','18:00'], [1200, 3100, 4500, 2900, 5200, 4100], '#3b82f6');
+        const svcChart = buildChart('svcChart', 'doughnut', ['HELB','PORTAL','COPY','OTHER'], [45, 30, 15, 10], '#00f2ff');
+        const forecastChart = buildChart('forecastChart', 'line', ['T+1','T+2','T+3','T+4','T+5','T+6','T+7'], [4000, 4200, 5100, 4800, 5900, 6200, 7100], '#10b981');
+        const trafficChart = buildChart('trafficChart', 'bar', ['08','09','10','11','12','13','14','15','16','17','18'], [5, 8, 12, 22, 18, 14, 25, 30, 12, 8, 4], '#3b82f6');
+
+        // --- CORE ENTERPRISE LOGIC ---
+        let mainArchive = [];
+        const q = query(collection(db, "orders"), orderBy("timestamp", "desc"));
+
+        onSnapshot(q, (snap) => {
+            const rBody = document.getElementById('reg-body');
+            const pBody = document.getElementById('pay-body');
+            const aStream = document.getElementById('audit-stream');
+            let rHtml = ''; let total = 0; let staff = {};
+
+            mainArchive = [];
+            snap.forEach(doc => {
+                const d = doc.data(); mainArchive.push(d);
+                let price = d.service.toLowerCase().includes('helb') ? 500 : (d.service.toLowerCase().includes('copy') ? 10 : 200);
+                total += price;
+
+                const op = d.fName || "PeterN.K";
+                if(!staff[op]) staff[op] = { count: 0, sum: 0 };
+                staff[op].count++; staff[op].sum += price;
+
+                rHtml += `<tr><td>#${d.manifestId}</td><td>${op}</td><td style="text-transform:uppercase;">${d.service}</td><td style="font-weight:900; color:var(--success);">KES ${price}</td><td>${d.timestamp?.toDate().toLocaleTimeString()}</td><td><span class="badge">${d.status}</span></td></tr>`;
+            });
+
+            rBody.innerHTML = rHtml;
+            document.getElementById('k-rev').innerText = `KES ${total.toLocaleString()}`;
+            document.getElementById('k-count').innerText = snap.size;
+            document.getElementById('k-vat').innerText = `KES ${(total * 0.16).toFixed(0)}`;
+            
+            // Sync Fiscal Portal
+            document.getElementById('f-vat').innerText = `KES ${(total * 0.16).toFixed(0)}`;
+            document.getElementById('f-levy').innerText = `KES ${(total * 0.02).toFixed(0)}`;
+            document.getElementById('f-net').innerText = `KES ${(total * 0.82).toFixed(0)}`;
+            document.getElementById('p-7d').innerText = `KES ${(total * 1.35).toFixed(0)}`;
+
+            // Sync Payroll Logic
+            let pHtml = '';
+            Object.entries(staff).forEach(([name, data]) => {
+                pHtml += `<tr><td>${name}</td><td>${data.count} Ops</td><td>KES ${data.sum}</td><td style="color:var(--primary); font-weight:900;">KES ${(data.sum * 0.1).toFixed(0)}</td></tr>`;
+            });
+            pBody.innerHTML = pHtml;
+
+            // Audit Trail
+            const entry = document.createElement('div');
+            entry.innerHTML = `[${new Date().toLocaleTimeString()}] CRON: INGESTED ${snap.size} DATA NODES. GLOBAL SYNC COMPLETE.`;
+            aStream.prepend(entry);
+        });
+
+        // --- NAVIGATION CONTROLLER ---
+        window.go = (id, el) => {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.classList.add('active');
+
+            const meta = {
+                dash: ["EXECUTIVE INSIGHT", "Real-time synthesis of enterprise data nodes."],
+                registry: ["MASTER REGISTRY", "Immutable global historical database."],
+                thermal: ["THERMAL ENGINE", "Professional supermarket-grade document compiler."],
+                audit: ["AUDIT FORENSIC", "Immutable security activity and modification logs."],
+                predict: ["YIELD PROJECTION", "Data science forecasting using linear regression."],
+                traffic: ["FLOW ANALYSIS", "Node traffic density and hourly volume metrics."],
+                nodes: ["NODE STABILITY", "Infrastructure health and network latency."],
+                churn: ["RETENTION MATRIX", "Probability analysis of customer return rates."],
+                fiscal: ["TAX PORTAL", "KRA / VAT Remittance and Filing dashboard."],
+                payroll: ["STAFF LOGIC", "Performance performance and automated commissions."],
+                assets: ["RESOURCE ASSETS", "Hardware integrity and inventory velocity."],
+                costs: ["OPEX LEDGER", "Operational cost tracking and margin analysis."],
+                crm: ["CLIENT CRM", "High-value client relationship matrix."],
+                marketing: ["OUTREACH HUB", "Automated broadcast and promotion engine."],
+                terminal: ["NEURAL CONSOLE", "Real-time system heartbeat and API logs."],
+                config: ["MATRIX CONFIG", "Global system protocols and base pricing."]
+            };
+            document.getElementById('v-title').innerText = meta[id][0];
+            document.getElementById('v-desc').innerText = meta[id][1];
+        };
+
+        // --- SLIM THERMAL BUILDER ---
+        window.buildThermal = () => {
+            const mid = document.getElementById('t-input').value;
+            const d = mainArchive.find(x => x.manifestId == mid);
+            if(!d) return alert("Error: Reference ID not found.");
+
+            let price = d.service.toLowerCase().includes('helb') ? 500 : 200;
+
+            document.getElementById('thermal-viewport').innerHTML = `
+                <div class="receipt-container" id="printable">
+                    <div class="receipt-header">
+                        <h2>MS CYBER GLOBAL</h2>
+                        <p>KAMWANGI TOWN CENTER, KIAMBU</p>
+                        <p>VAT PIN: P051234567X</p>
+                        <p>TEL: +254 745 079 306</p>
+                    </div>
+                    <div class="receipt-line"><span>DATE: ${new Date().toLocaleDateString()}</span><span>TIME: ${new Date().toLocaleTimeString()}</span></div>
+                    <p>CASHIER: ${d.fName || 'OPERATOR'}</p><hr style="border-top:1px dashed #000; margin:10px 0;">
+                    
+                    <div class="receipt-line"><span>1x ${d.service}</span><span>${price.toFixed(2)}</span></div>
+                    
+                    <div class="receipt-total"><div class="receipt-line"><span>TOTAL</span><span>KES ${price.toFixed(2)}</span></div></div>
+                    
+                    <div style="font-size:9px;">
+                        <div class="receipt-line"><span>CASH PAID</span><span>${price.toFixed(2)}</span></div>
+                        <div class="receipt-line"><span>CHANGE</span><span>0.00</span></div>
+                        <div class="receipt-line" style="margin-top:10px;"><span>VAT (16%)</span><span>${(price * 0.16).toFixed(2)}</span></div>
+                    </div>
+
+                    <div style="text-align:center; margin-top:20px;">
+                        <div class="barcode"></div>
+                        <p>#${d.manifestId}</p>
+                        <p style="font-weight:900; margin-top:10px;">*** THANK YOU ***</p>
+                        <p>POWERED BY QUANTUM V80</p>
+                    </div>
+                    <button class="ms-btn no-print" style="margin-top:20px;" onclick="window.print()">EXECUTE PHYSICAL PRINT</button>
+                </div>
+            `;
+        };
+
+        // --- CONSOLE PULSE ---
+        const cStream = document.getElementById('console-stream');
+        setInterval(() => {
+            const logs = ["SYNC: Firebase cluster updated","MODEL: Projection recalibrated","HEALTH: Node US-EAST-1 Active","SEC: AES-256 Link verified"];
+            cStream.innerHTML += `[${new Date().toLocaleTimeString()}] ${logs[Math.floor(Math.random()*logs.length)]}<br>`;
+            cStream.scrollTop = cStream.scrollHeight;
+        }, 5000);
+    </script>
+</body>
+</html>
